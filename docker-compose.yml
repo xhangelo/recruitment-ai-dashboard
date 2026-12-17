@@ -1,0 +1,10 @@
+services:
+  recruitment-ai:
+    build: .
+    image: recruitment-ai-dashboard
+    container_name: recruitment-ai-dashboard
+    restart: unless-stopped
+    ports:
+      # Host port 3000. A reverse proxy on the VM forwards
+      # https://rec.expresshealth.ie to it (see deploy/rec.expresshealth.ie.conf).
+      - "3000:80"

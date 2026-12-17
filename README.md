@@ -26,3 +26,26 @@ The session lasts until the browser tab is closed (sessionStorage).
 - `src/data/candidates.js` – mock candidate data
 - `src/assets/icons/` – SVGs exported from Figma
 - `src/styles/global.css` – styles and design tokens
+
+## Deploy with Docker
+
+```bash
+git clone https://github.com/xhangelo/recruitment-ai-dashboard.git
+cd recruitment-ai-dashboard
+docker compose up -d --build
+```
+
+The container listens on host port **3000**. Live address: https://rec.expresshealth.ie
+
+### Domain (one-time setup on the VM)
+
+1. DNS: point an `A` record for `rec.expresshealth.ie` at the VM's public IP.
+2. Reverse proxy: install `deploy/rec.expresshealth.ie.conf` in the host nginx (steps are in the file).
+3. HTTPS: `sudo certbot --nginx -d rec.expresshealth.ie`
+4. Firewall: open ports 80 and 443. Port 3000 only needs to be reachable from the proxy.
+
+Update after new commits:
+
+```bash
+git pull && docker compose up -d --build
+```
