@@ -1,0 +1,49 @@
+# nginx config template for the container.
+# The official nginx image fills in ${VOICE_BASE_URL} and ${VOICE_API_KEY}
+# from environment variables when the container starts; nginx's own
+# variables (like $uri) are left alone.
+
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # ---- Voice API proxy -------------------------------------------------
+    # The browser calls /voice-api/...; nginx adds the API key here so it
+    # never reaches the browser. Only the two read-only routes the dashboard
+    # needs are passed through.
+    location = /voice-api/calls {
+        limit_except POST { deny all; }
+        client_max_body_size 4k;
+        proxy_pass ${VOICE_BASE_URL}/api/v1/voice/calls;
+        include /etc/nginx/voice-api-proxy.conf;
+    }
+
+    location = /voice-api/calls/options {
+        limit_except GET { deny all; }
+        proxy_pass ${VOICE_BASE_URL}/api/v1/voice/calls/options;
+        include /etc/nginx/voice-api-proxy.conf;
+    }
+
+    location /voice-api/ {
+        return 404;
+    }
+
+    # ---- Static site -----------------------------------------------------
+    # Hashed build files never change: cache them for a long time
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    # Always fetch a fresh index.html so new deploys show up
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri $uri/ /index.html;
+    }
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+}
